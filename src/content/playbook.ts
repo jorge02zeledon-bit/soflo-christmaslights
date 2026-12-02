@@ -81,10 +81,10 @@ export const playbook = {
       time: "3 min",
       goal: "They approve on their phone while you are there.",
       do: [
-        "Save the quote, tap “Copy customer link” and text it to them.",
+        "Save the quote and tap “Text quote to customer”. Your Messages app opens with their number and the message ready; hit send.",
         "Have them scroll to the bottom and point out the deadline and the approve button.",
         "Approved: agree on an install date, take the 50% deposit and send the confirmation text.",
-        "Not yet: set the status to Sent, send the follow-up text, and schedule the reminder text for 24 hours before the deadline shown on the quote.",
+        "Not yet: the quote is already marked Sent. Schedule the reminder text for 24 hours before the deadline shown on the quote.",
       ],
       say: [
         "Open the text I just sent, type your name at the bottom and you are on the calendar.",

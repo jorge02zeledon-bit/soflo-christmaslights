@@ -132,6 +132,18 @@ export async function setQuoteStatus(formData: FormData) {
 
 export type SendState = { ok?: boolean; error?: string };
 
+/** Mark a quote as sent after the owner texted the link from their phone. */
+export async function markQuoteSent(_prev: SendState, formData: FormData): Promise<SendState> {
+  await requireAdmin();
+  const id = text(formData, "quoteId", 32);
+  const q = await db().getQuote(id);
+  if (!q) return { error: "Quote not found." };
+  if (q.status === "draft") await db().setStatus(id, "sent");
+  revalidatePath(`/admin/quotes/${id}`);
+  revalidatePath("/admin");
+  return { ok: true };
+}
+
 /** Email the customer their private quote link and mark the quote as sent. */
 export async function sendQuoteToCustomer(_prev: SendState, formData: FormData): Promise<SendState> {
   await requireAdmin();

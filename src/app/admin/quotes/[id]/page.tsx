@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { deleteQuote, setQuoteStatus } from "@/app/actions/quotes";
-import { CopyLinkButton, PrintButton, SendEmailForm } from "@/components/quote/ClientButtons";
+import { CopyLinkButton, PrintButton, SendEmailForm, TextQuoteForm } from "@/components/quote/ClientButtons";
 import { QuoteDocument } from "@/components/quote/QuoteDocument";
 import { business } from "@/content/site";
 import { connection } from "next/server";
 import { db, type QuoteStatus } from "@/lib/db";
+import { formatMoney } from "@/lib/pricing";
 
 export const metadata: Metadata = {
   title: "Quote",
@@ -36,13 +37,23 @@ async function QuoteView({ params }: { params: Promise<{ id: string }> }) {
   if (!quote) notFound();
   const link = `${business.url}/q/${quote.id}`;
   const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(quote.customer.email);
+  const first = quote.customer.name.split(" ")[0];
+  const deadline = quote.offer.fastActionDeadline
+    ? new Date(quote.offer.fastActionDeadline).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" })
+    : null;
+  const smsMessage = [
+    `Hi ${first}, great meeting you today. Here is your Christmas lighting quote for ${quote.customer.address} with the photos and every line: ${link}`,
+    `Total ${formatMoney(quote.breakdown.total)}, with a ${formatMoney(quote.breakdown.deposit)} deposit to hold your install date.`,
+    deadline ? `Approve by ${deadline} to keep the free pathway lights.` : `The price holds through ${quote.validUntil}.`,
+    `Text me with any question. ${business.name}, ${business.phone}`,
+  ].join(" ");
 
   return (
     <>
       <div className="card mt-6 p-5 print:hidden">
         <div className="flex flex-wrap items-center gap-3">
+          <TextQuoteForm quoteId={quote.id} phone={quote.customer.phone} message={smsMessage} />
           <CopyLinkButton url={link} />
-          <SendEmailForm quoteId={quote.id} hasEmail={hasEmail} />
           <Link href={`/admin/quotes/${quote.id}/edit`} className="btn btn-ghost">
             Edit quote
           </Link>
@@ -50,6 +61,7 @@ async function QuoteView({ params }: { params: Promise<{ id: string }> }) {
             Preview as customer
           </Link>
           <PrintButton />
+          <SendEmailForm quoteId={quote.id} hasEmail={hasEmail} />
         </div>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-4 border-t border-white/10 pt-4">
           <form action={setQuoteStatus} className="flex items-end gap-2">

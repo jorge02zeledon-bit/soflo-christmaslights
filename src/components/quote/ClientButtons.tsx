@@ -1,7 +1,36 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { approveQuote, sendQuoteToCustomer, type ApproveState, type SendState } from "@/app/actions/quotes";
+import { approveQuote, markQuoteSent, sendQuoteToCustomer, type ApproveState, type SendState } from "@/app/actions/quotes";
+
+/**
+ * Opens the phone's messaging app with the customer's number and the quote
+ * message prefilled, and marks the quote as sent. No SMS service needed:
+ * the text goes out from the owner's own phone.
+ */
+export function TextQuoteForm({ quoteId, phone, message }: { quoteId: string; phone: string; message: string }) {
+  const [state, action, pending] = useActionState<SendState, FormData>(markQuoteSent, {});
+  const digits = phone.replace(/\D/g, "");
+  const number = digits.length === 10 ? `+1${digits}` : digits.length === 11 && digits.startsWith("1") ? `+${digits}` : digits ? `+${digits}` : "";
+  const href = `sms:${number}?&body=${encodeURIComponent(message)}`;
+  return (
+    <form
+      action={action}
+      className="flex flex-col gap-2"
+      onSubmit={() => {
+        if (number) window.location.href = href;
+      }}
+    >
+      <input type="hidden" name="quoteId" value={quoteId} />
+      <button type="submit" className="btn btn-primary" disabled={pending || !number} data-sms={href}>
+        {pending ? "Opening…" : "Text quote to customer"}
+      </button>
+      {!number && <p className="text-xs text-mist-dim">No customer phone on this quote.</p>}
+      {state.ok && <p className="text-xs text-holly">Messages opened with the quote. Status set to “Sent”.</p>}
+      {state.error && <p className="text-xs text-ember">{state.error}</p>}
+    </form>
+  );
+}
 
 export function PrintButton() {
   return (
@@ -16,7 +45,7 @@ export function CopyLinkButton({ url }: { url: string }) {
   return (
     <button
       type="button"
-      className="btn btn-primary"
+      className="btn btn-ghost"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);
