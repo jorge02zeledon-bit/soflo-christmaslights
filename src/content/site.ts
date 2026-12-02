@@ -171,8 +171,8 @@ export type Package = {
 export const packages: Package[] = [
   {
     name: "Classic Roofline",
-    price: "from $449",
-    priceNote: "Most single-story homes",
+    price: "from $1,650",
+    priceNote: "Our seasonal minimum, single-story front",
     description:
       "Clean C9 roofline lighting on the front of the home. The look that started it all.",
     features: [
@@ -184,8 +184,8 @@ export const packages: Package[] = [
   },
   {
     name: "Signature",
-    price: "from $849",
-    priceNote: "Best value for most homes",
+    price: "from $3,950",
+    priceNote: "Most single-story homes with palms",
     description:
       "Full roofline plus wrapped palms and a lit wreath for a complete, balanced display.",
     features: [
@@ -200,7 +200,7 @@ export const packages: Package[] = [
   },
   {
     name: "Showstopper",
-    price: "from $1,599",
+    price: "from $7,650",
     priceNote: "Two-story homes, estates & corner lots",
     description:
       "Every roofline, every palm, plus a yard centerpiece. Fully custom, designed with you.",
@@ -216,7 +216,8 @@ export const packages: Package[] = [
 ];
 
 export const pricingNotes = [
-  "Founding-season pricing: we're a new local company and these are our first-year rates. Book early and your price is locked for the season.",
+  "Every quote is built line by line on site: light rental per foot, clips and controls, crew hours, ladders or lift, takedown, storage, the repair guarantee, travel and tax. You see each one before you approve.",
+  "Our seasonal minimum is $1,650. A professional display is a premium service, and below that amount neither side's time is well spent.",
   "Prices include professional-grade LED lights, all hardware, installation, in-season maintenance and January takedown. You never buy or store lights.",
   "Returning clients re-install at roughly 60–70% of the first-year price because the lights are already cut to your home.",
   "Two-story homes, tile roofs and flat roofs may carry a small lift or safety surcharge; it is always itemized on your quote.",

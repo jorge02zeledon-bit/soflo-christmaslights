@@ -17,7 +17,40 @@ Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS 4.
 | `/faq` | Full FAQ with FAQ structured data |
 | `/quote` | Quote request form |
 
+| `/admin` | Owner area (passcode): list, create, edit, send and track quotes |
+| `/q/[id]` | Customer's private quote page with photos, itemized costs and an approve button |
+
 Also generated: `/sitemap.xml`, `/robots.txt`, a favicon and an Open Graph share image.
+
+## Quote builder
+
+Sign in at `/admin` (link in the footer, "Owner login") with `ADMIN_PASSCODE`.
+"New quote" opens a phone-friendly form: take photos with the camera, enter
+roofline feet, palms, wreaths, garland, yard pieces and options, and the price
+updates live. Saving stores the quote in Postgres and opens the owner view,
+where you can copy the customer link, email it (Resend), print it, change its
+status or edit it. The customer link (`/q/<id>`) shows the photos, what was
+measured, every cost line grouped by category, tax, total, deposit and an
+"Approve quote" button that emails you.
+
+### How pricing works
+
+All rates live in **`src/content/rates.ts`**: light rental per foot, palm
+wraps by height, wreaths, garland, stakes, mega trees, clips and cords,
+timer/smart controller, crew hourly rate and productivity, ladders, lift,
+storage, repair guarantee, travel by county, insurance, rush, tax by county,
+deposit share and validity days. The engine in `src/lib/pricing.ts` turns
+measurements into itemized lines.
+
+The pricing is calibrated around a target household income of $162,500
+(`targetHouseholdIncome`). Every quote is floored at 1% of that income
+($1,650, `minimumJobShareOfIncome`), so small jobs still make sense for a
+professional crew, and the owner view shows each quote as a percentage of
+that income. Typical single-story displays land around 1.5–2.5%.
+
+Florida sales tax is applied to the rental portion (lights and hardware)
+only, at the county rate in `rates.tax`. Confirm the treatment with your
+accountant.
 
 ## Edit the content
 
@@ -60,8 +93,10 @@ variables in the Vercel project:
 
 - `NEXT_PUBLIC_SITE_URL`: your production URL
 - `RESEND_API_KEY`, `QUOTE_TO_EMAIL`, `QUOTE_FROM_EMAIL`: quote form delivery
+- `ADMIN_PASSCODE`: owner login for the quote builder
+- `DATABASE_URL`: Neon Postgres connection string (tables are created on first use)
 
-No database or other services are required.
+The marketing pages need no database; the quote builder needs `DATABASE_URL`.
 
 ## Scripts
 

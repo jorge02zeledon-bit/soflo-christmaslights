@@ -1,0 +1,78 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { approveQuote, sendQuoteToCustomer, type ApproveState, type SendState } from "@/app/actions/quotes";
+
+export function PrintButton() {
+  return (
+    <button type="button" className="btn btn-ghost print:hidden" onClick={() => window.print()}>
+      Print / save PDF
+    </button>
+  );
+}
+
+export function CopyLinkButton({ url }: { url: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      className="btn btn-primary"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(url);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        } catch {
+          window.prompt("Copy this link", url);
+        }
+      }}
+    >
+      {copied ? "Copied!" : "Copy customer link"}
+    </button>
+  );
+}
+
+export function SendEmailForm({ quoteId, hasEmail }: { quoteId: string; hasEmail: boolean }) {
+  const [state, action, pending] = useActionState<SendState, FormData>(sendQuoteToCustomer, {});
+  return (
+    <form action={action} className="flex flex-col gap-2">
+      <input type="hidden" name="quoteId" value={quoteId} />
+      <button type="submit" className="btn btn-ghost" disabled={pending || !hasEmail}>
+        {pending ? "Sending…" : "Email quote to customer"}
+      </button>
+      {!hasEmail && <p className="text-xs text-mist-dim">No customer email on this quote.</p>}
+      {state.ok && <p className="text-xs text-holly">Sent. Status set to “Sent”.</p>}
+      {state.error && <p className="text-xs text-ember">{state.error}</p>}
+    </form>
+  );
+}
+
+export function ApproveForm({ quoteId, customerName }: { quoteId: string; customerName: string }) {
+  const [state, action, pending] = useActionState<ApproveState, FormData>(approveQuote, {});
+  if (state.ok) {
+    return (
+      <div className="card border-holly/40 bg-holly/10 p-6 text-center" role="status">
+        <p className="text-xl font-semibold">Approved. Thank you!</p>
+        <p className="mt-2 text-sm text-mist-dim">We&apos;ll text you shortly to collect the deposit and lock in your install date.</p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="card p-6 print:hidden">
+      <input type="hidden" name="quoteId" value={quoteId} />
+      <p className="text-lg font-semibold">Ready to light it up?</p>
+      <p className="mt-1 text-sm text-mist-dim">Type your name to approve this quote. We&apos;ll reach out for the deposit and schedule your install.</p>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+        <input className="input" name="approverName" placeholder={customerName} required aria-label="Your name" />
+        <button type="submit" className="btn btn-primary shrink-0" disabled={pending}>
+          {pending ? "Approving…" : "Approve quote"}
+        </button>
+      </div>
+      {state.error && (
+        <p className="mt-3 text-sm text-ember" role="alert">
+          {state.error}
+        </p>
+      )}
+    </form>
+  );
+}

@@ -80,7 +80,12 @@ export function Footer() {
             © <CopyrightYear /> {business.name}. Licensed &amp; insured. Serving Miami-Dade, Broward and Palm
             Beach.
           </p>
-          <p>{business.season}</p>
+          <p>
+            {business.season}{" "}
+            <Link href="/admin" className="ml-2 hover:text-mist">
+              Owner login
+            </Link>
+          </p>
         </div>
       </div>
     </footer>

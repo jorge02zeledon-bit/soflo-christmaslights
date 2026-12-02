@@ -2,13 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { business, nav } from "@/content/site";
 import { LightString } from "@/components/LightString";
 
 export function Header() {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
   const close = () => setOpen(false);
 
   return (
@@ -26,14 +25,9 @@ export function Header() {
 
         <nav aria-label="Primary" className="hidden items-center gap-6 text-sm font-medium text-mist-dim lg:flex">
           {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`transition hover:text-mist ${pathname === item.href ? "text-mist" : ""}`}
-              aria-current={pathname === item.href ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
+            <Suspense key={item.href} fallback={<Link href={item.href} className="transition hover:text-mist">{item.label}</Link>}>
+              <ActiveLink href={item.href} label={item.label} />
+            </Suspense>
           ))}
         </nav>
 
@@ -89,6 +83,17 @@ export function Header() {
         </div>
       )}
     </header>
+  );
+}
+
+/** usePathname reads URL data, so it lives in its own Suspense-wrapped component. */
+function ActiveLink({ href, label }: { href: string; label: string }) {
+  const pathname = usePathname();
+  const active = pathname === href;
+  return (
+    <Link href={href} className={`transition hover:text-mist ${active ? "text-mist" : ""}`} aria-current={active ? "page" : undefined}>
+      {label}
+    </Link>
   );
 }
 

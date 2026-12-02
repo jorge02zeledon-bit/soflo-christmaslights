@@ -63,7 +63,7 @@ export default function HomePage() {
               <p className="eyebrow">Residential</p>
               <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Homes, townhomes &amp; condos</h2>
               <p className="mt-3 text-sm leading-relaxed text-mist-dim">
-                All-inclusive packages from $449. Rooflines, palms, wreaths and yard displays, designed on a photo of your
+                All-inclusive displays from $1,650. Rooflines, palms, wreaths and yard displays, designed on a photo of your
                 home, with free repairs and January takedown.
               </p>
               <span className="mt-5 text-sm font-semibold text-gold group-hover:text-gold-soft">
@@ -133,7 +133,7 @@ export default function HomePage() {
           ))}
         </div>
         <p className="mt-8 text-center text-sm text-mist-dim">
-          Founding-season rates. Returning clients re-install for roughly 60–70% of year-one pricing.{" "}
+          Returning clients re-install for roughly 60–70% of year-one pricing.{" "}
           <Link href="/pricing" className="font-semibold text-gold">
             Full pricing details →
           </Link>

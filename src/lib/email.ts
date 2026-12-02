@@ -7,11 +7,13 @@ export type QuoteEmail = {
   subject: string;
   text: string;
   replyTo?: string;
+  /** Override the recipient; defaults to QUOTE_TO_EMAIL (the owner). */
+  to?: string;
 };
 
 export async function sendQuoteEmail(message: QuoteEmail): Promise<{ delivered: boolean }> {
   const apiKey = process.env.RESEND_API_KEY;
-  const to = process.env.QUOTE_TO_EMAIL;
+  const to = message.to ?? process.env.QUOTE_TO_EMAIL;
   const from = process.env.QUOTE_FROM_EMAIL ?? "SoFlo Christmas Lights <quotes@resend.dev>";
 
   if (!apiKey || !to) {
