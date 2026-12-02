@@ -25,7 +25,8 @@ const MEGA = Object.keys(rates.lights.megaTree) as MegaTreeSize[];
 const COLORS = ["Warm white", "Cool white", "Red & white", "Multicolor", "Red & green", "Blue & white", "Custom"];
 
 export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
-  const [inputs, setInputs] = useState<QuoteInputs>(initial?.inputs ?? defaultInputs);
+  const [inputs, setInputs] = useState<QuoteInputs>({ ...defaultInputs, ...initial?.inputs });
+  const [overrideOpen, setOverrideOpen] = useState((initial?.inputs?.priceOverride ?? 0) > 0);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
   const [state, formAction, pending] = useActionState<SaveQuoteState, FormData>(saveQuote, {});
@@ -301,7 +302,59 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
             <span className="text-mist-dim">Sales tax on rental portion</span>
             <span className="tabular-nums">{formatMoney(quote.tax)}</span>
           </li>
+          {quote.courtesyAdjustment !== 0 && (
+            <li className="flex items-center justify-between py-2 text-gold">
+              <span>Courtesy adjustment (your override)</span>
+              <span className="tabular-nums">{quote.courtesyAdjustment < 0 ? "−" : "+"}{formatMoney(Math.abs(quote.courtesyAdjustment))}</span>
+            </li>
+          )}
         </ul>
+
+        {/* Owner price override */}
+        <input type="hidden" name="priceOverride" value={overrideOpen ? inputs.priceOverride : 0} />
+        {overrideOpen ? (
+          <div className="mt-4 rounded-xl border border-gold/30 bg-gold/5 p-4">
+            <div className="flex flex-wrap items-end gap-3">
+              <Field label="Charge this client (season total incl. tax)">
+                <input
+                  className="input"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  step={1}
+                  value={inputs.priceOverride || ""}
+                  onChange={(e) => set("priceOverride", Number(e.target.value) || 0)}
+                  onFocus={(e) => e.target.select()}
+                  aria-label="Override price"
+                />
+              </Field>
+              <button
+                type="button"
+                className="btn btn-ghost"
+                onClick={() => {
+                  setOverrideOpen(false);
+                  set("priceOverride", 0);
+                }}
+              >
+                Remove override
+              </button>
+            </div>
+            <p className="mt-2 text-xs text-mist-dim">
+              Engine price is {formatMoney(quote.computedTotal)}. The customer sees a “Courtesy adjustment” line with the difference and the price you typed as their total.
+            </p>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-ghost mt-4"
+            onClick={() => {
+              set("priceOverride", Math.max(0, Math.floor(quote.computedTotal / 50) * 50));
+              setOverrideOpen(true);
+            }}
+          >
+            Override price as a favor
+          </button>
+        )}
         <p className="mt-4 text-xs text-mist-dim">
           {quote.installHours} crew hours{quote.liftRequired ? ", lift required" : ""} · {(quote.shareOfTargetIncome * 100).toFixed(2)}% of the{" "}
           {formatMoney(rates.targetHouseholdIncome).replace(".00", "")} target household income
@@ -318,8 +371,11 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-night-950/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
           <div>
-            <p className="text-xs text-mist-dim">Season total incl. tax</p>
-            <p className="font-display text-2xl font-semibold text-gold">{formatMoney(quote.total)}</p>
+            <p className="text-xs text-mist-dim">Season total incl. tax{quote.courtesyAdjustment !== 0 ? " · overridden" : ""}</p>
+            <p className="font-display text-2xl font-semibold text-gold">
+              {formatMoney(quote.total)}
+              {quote.courtesyAdjustment !== 0 && <span className="ml-2 text-sm font-normal text-mist-dim line-through">{formatMoney(quote.computedTotal)}</span>}
+            </p>
           </div>
           <div className="flex items-center gap-2">
             <Link href={initial ? `/admin/quotes/${initial.id}` : "/admin"} className="btn btn-ghost hidden sm:inline-flex">

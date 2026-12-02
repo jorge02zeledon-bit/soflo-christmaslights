@@ -20,7 +20,7 @@ export const playbook = {
     "Our work is simple: we put the lights up. Taking them down is a paid add-on. Never promise visits, checks or adjustments that are not a line on the quote.",
     "Build the quote in front of the customer. Visible math closes.",
     "Photograph the front, every side you will light, the palms and the outlet before you build the quote.",
-    "Use bonuses, not price, to move people. The discount field belongs to the owner.",
+    "Use bonuses, not price, to move people. The discount field and the price override belong to the owner.",
     "The 72-hour window on the quote is the only deadline. Schedule the reminder text before you leave the street.",
   ],
 

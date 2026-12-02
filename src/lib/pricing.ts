@@ -25,6 +25,8 @@ export type QuoteInputs = {
   takedown: boolean;
   rush: boolean;
   discountPercent: number;
+  /** Owner override of the final season total, tax included. 0 means no override. */
+  priceOverride: number;
 };
 
 export const defaultInputs: QuoteInputs = {
@@ -51,6 +53,7 @@ export const defaultInputs: QuoteInputs = {
   takedown: true,
   rush: false,
   discountPercent: 0,
+  priceOverride: 0,
 };
 
 export type QuoteLine = {
@@ -75,6 +78,10 @@ export type QuoteBreakdown = {
   rush: number;
   taxableAmount: number;
   tax: number;
+  /** The total the engine computed before any owner override. */
+  computedTotal: number;
+  /** Owner override minus computed total; negative when the owner charges less. 0 when no override. */
+  courtesyAdjustment: number;
   total: number;
   deposit: number;
   balance: number;
@@ -225,7 +232,9 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
   const rush = i.rush ? r2((subtotal - discount) * rates.fees.rushShare) : 0;
   const taxableAmount = r2((categories[0].subtotal + categories[1].subtotal) * (1 - i.discountPercent / 100));
   const tax = r2(taxableAmount * rates.tax.byCounty[i.county]);
-  const total = r2(subtotal - discount + rush + tax);
+  const computedTotal = r2(subtotal - discount + rush + tax);
+  const courtesyAdjustment = i.priceOverride > 0 ? r2(i.priceOverride - computedTotal) : 0;
+  const total = r2(computedTotal + courtesyAdjustment);
   const deposit = r2(total * rates.terms.depositShare);
 
   return {
@@ -236,6 +245,8 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
     rush,
     taxableAmount,
     tax,
+    computedTotal,
+    courtesyAdjustment,
     total,
     deposit,
     balance: r2(total - deposit),
@@ -287,6 +298,7 @@ export function sanitize(raw: Partial<QuoteInputs> | Record<string, unknown>): Q
     takedown: !(x.takedown === false || x.takedown === "false" || x.takedown === "off"),
     rush: x.rush === true || x.rush === "on" || x.rush === "true",
     discountPercent: Math.min(50, num(x.discountPercent, 50)),
+    priceOverride: r2(num(x.priceOverride, 1_000_000)),
   };
 }
 

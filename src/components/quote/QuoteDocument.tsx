@@ -132,6 +132,16 @@ export function QuoteDocument({ quote, showInternal = false, fastActionOpen = tr
           {b.discount > 0 && <Total k={`Discount (${i.discountPercent}%)`} v={`−${formatMoney(b.discount)}`} />}
           {b.rush > 0 && <Total k="Rush install (within 7 days)" v={formatMoney(b.rush)} />}
           <Total k={`Sales tax on light & hardware rental (${Math.round(rates.tax.byCounty[i.county] * 100)}%)`} v={formatMoney(b.tax)} hint={`Applied to ${formatMoney(b.taxableAmount)}`} />
+          {b.courtesyAdjustment !== 0 && (
+            <>
+              <Total k="Total as calculated" v={formatMoney(b.computedTotal)} />
+              <Total
+                k="Courtesy adjustment"
+                v={`${b.courtesyAdjustment < 0 ? "−" : "+"}${formatMoney(Math.abs(b.courtesyAdjustment))}`}
+                hint={b.courtesyAdjustment < 0 ? "A thank-you from the owner, on this quote only" : "Owner adjustment"}
+              />
+            </>
+          )}
           <div className="flex items-baseline justify-between border-t border-white/15 pt-3 print:border-black/20">
             <dt className="text-base font-semibold">Season total</dt>
             <dd className="font-display text-3xl font-semibold text-gold print:text-black">{formatMoney(b.total)}</dd>

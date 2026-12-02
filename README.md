@@ -52,7 +52,7 @@ and update them through the season.
 All rates live in **`src/content/rates.ts`**: light rental per foot, palm
 wraps by height, wreaths, garland, stakes, mega trees, clips and cords,
 timer/smart controller, crew hourly rate and productivity, ladders, lift,
-storage, in-season service plan, optional takedown add-on, travel by county, insurance, rush, tax by county,
+storage, in-season service plan, optional takedown add-on, owner price override, travel by county, insurance, rush, tax by county,
 deposit share and validity days. The engine in `src/lib/pricing.ts` turns
 measurements into itemized lines.
 
