@@ -356,8 +356,7 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
           </button>
         )}
         <p className="mt-4 text-xs text-mist-dim">
-          {quote.installHours} crew hours{quote.liftRequired ? ", lift required" : ""} · {(quote.shareOfTargetIncome * 100).toFixed(2)}% of the{" "}
-          {formatMoney(rates.targetHouseholdIncome).replace(".00", "")} target household income
+          {quote.installHours} crew hours{quote.liftRequired ? ", lift required" : ""}
         </p>
       </Block>
 

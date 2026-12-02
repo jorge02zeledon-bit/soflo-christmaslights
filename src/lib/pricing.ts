@@ -87,8 +87,6 @@ export type QuoteBreakdown = {
   balance: number;
   installHours: number;
   liftRequired: boolean;
-  /** Total as a share of the target household income. Owner-only metric. */
-  shareOfTargetIncome: number;
 };
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -252,7 +250,6 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
     balance: r2(total - deposit),
     installHours,
     liftRequired,
-    shareOfTargetIncome: total / rates.targetHouseholdIncome,
   };
 }
 

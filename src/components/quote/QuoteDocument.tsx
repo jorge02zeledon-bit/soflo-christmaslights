@@ -170,17 +170,6 @@ export function QuoteDocument({ quote, showInternal = false, fastActionOpen = tr
           </p>
         </div>
 
-        {showInternal && (
-          <div className="mt-8 rounded-xl border border-gold/30 bg-gold/5 p-4 text-sm print:hidden">
-            <p className="font-semibold text-gold">Owner only</p>
-            <p className="mt-1 text-mist-dim">
-              This quote is <strong className="text-mist">{(b.shareOfTargetIncome * 100).toFixed(2)}%</strong> of the target household income of{" "}
-              {formatMoney(rates.targetHouseholdIncome).replace(".00", "")}. Floor is {Math.round(rates.minimumJobShareOfIncome * 100)}% (
-              {formatMoney(rates.targetHouseholdIncome * rates.minimumJobShareOfIncome).replace(".00", "")}). Typical single-story jobs land between 1.5% and
-              2.5%.
-            </p>
-          </div>
-        )}
       </section>
     </article>
   );
