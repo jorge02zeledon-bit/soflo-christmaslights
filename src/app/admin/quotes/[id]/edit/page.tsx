@@ -42,6 +42,7 @@ async function Editor({ params }: { params: Promise<{ id: string }> }) {
           customer: quote.customer,
           inputs: quote.inputs,
           notes: quote.notes,
+          offer: quote.offer,
           existingPhotoIds: quote.photoIds,
         }}
       />

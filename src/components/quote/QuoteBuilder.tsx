@@ -4,7 +4,8 @@ import Link from "next/link";
 import { startTransition, useActionState, useMemo, useRef, useState } from "react";
 import { deletePhoto, saveQuote, type SaveQuoteState } from "@/app/actions/quotes";
 import { rates, type County, type MegaTreeSize, type RoofType } from "@/content/rates";
-import type { Customer } from "@/lib/db";
+import type { Customer, QuoteOffer } from "@/lib/db";
+import { offer } from "@/content/offer";
 import { computeQuote, defaultInputs, formatMoney, type QuoteInputs } from "@/lib/pricing";
 
 type Photo = { file: File; url: string; caption: string };
@@ -14,6 +15,7 @@ export type BuilderInitial = {
   customer: Customer;
   inputs: QuoteInputs;
   notes: string;
+  offer: QuoteOffer;
   existingPhotoIds: string[];
 };
 
@@ -225,6 +227,35 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
           </Field>
           <Field label="Notes for the customer" className="sm:col-span-2">
             <textarea className="input min-h-24" name="notes" rows={3} defaultValue={initial?.notes} placeholder="Outlet on the east side of the garage. HOA requires warm white only. Install window Nov 18–22." />
+          </Field>
+        </div>
+      </Block>
+
+      <Block title="Offer stack" hint="Bonuses the customer sees on their quote with dollar values. Untick anything you don't want to give on this job.">
+        <div className="grid gap-2 sm:grid-cols-2">
+          {offer.bonuses.map((b) => (
+            <label key={b.id} className="flex items-start gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm has-[:checked]:border-gold">
+              <input
+                type="checkbox"
+                name="bonuses"
+                value={b.id}
+                defaultChecked={initial ? initial.offer.bonusIds.includes(b.id) : true}
+                className="mt-0.5 h-4 w-4 accent-[#f6c453]"
+              />
+              <span>
+                <span className="font-medium">
+                  {b.fastAction ? "⚡ " : ""}
+                  {b.title}
+                </span>{" "}
+                <span className="text-mist-dim">(${b.value} value)</span>
+                <span className="block text-xs text-mist-dim">{b.text}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Field label="Fast-action window (hours from now)">
+            <input className="input" name="fastActionHours" type="number" min={0} max={720} defaultValue={offer.urgency.fastActionHours} inputMode="numeric" />
           </Field>
         </div>
       </Block>

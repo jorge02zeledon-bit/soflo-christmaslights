@@ -17,6 +17,13 @@ export type Customer = {
   city: string;
 };
 
+export type QuoteOffer = {
+  /** Bonus ids from src/content/offer.ts included on this quote. */
+  bonusIds: string[];
+  /** ISO datetime by which the customer must approve to keep fast-action bonuses. */
+  fastActionDeadline: string | null;
+};
+
 export type QuoteRecord = {
   id: string;
   createdAt: string;
@@ -26,6 +33,7 @@ export type QuoteRecord = {
   inputs: QuoteInputs;
   breakdown: QuoteBreakdown;
   notes: string;
+  offer: QuoteOffer;
   validUntil: string;
   approvedAt: string | null;
   approvedBy: string | null;
@@ -88,6 +96,7 @@ function pgStore(url: string): Store {
           created_at timestamptz NOT NULL DEFAULT now()
         )`;
         await sql`CREATE INDEX IF NOT EXISTS quote_photos_quote_id ON quote_photos(quote_id)`;
+        await sql`ALTER TABLE quotes ADD COLUMN IF NOT EXISTS offer jsonb NOT NULL DEFAULT '{"bonusIds":[],"fastActionDeadline":null}'::jsonb`;
       })().catch((e) => {
         ready = null;
         throw e;
@@ -105,6 +114,7 @@ function pgStore(url: string): Store {
     inputs: r.inputs as QuoteInputs,
     breakdown: r.breakdown as QuoteBreakdown,
     notes: (r.notes as string) ?? "",
+    offer: normalizeOffer(r.offer),
     validUntil: String(r.valid_until).slice(0, 10),
     approvedAt: r.approved_at ? new Date(r.approved_at as string).toISOString() : null,
     approvedBy: (r.approved_by as string | null) ?? null,
@@ -115,13 +125,13 @@ function pgStore(url: string): Store {
     ensure,
     async insertQuote(q) {
       await ensure();
-      await sql`INSERT INTO quotes (id, status, customer, inputs, breakdown, notes, valid_until)
-        VALUES (${q.id}, ${q.status}, ${JSON.stringify(q.customer)}::jsonb, ${JSON.stringify(q.inputs)}::jsonb, ${JSON.stringify(q.breakdown)}::jsonb, ${q.notes}, ${q.validUntil})`;
+      await sql`INSERT INTO quotes (id, status, customer, inputs, breakdown, notes, offer, valid_until)
+        VALUES (${q.id}, ${q.status}, ${JSON.stringify(q.customer)}::jsonb, ${JSON.stringify(q.inputs)}::jsonb, ${JSON.stringify(q.breakdown)}::jsonb, ${q.notes}, ${JSON.stringify(q.offer)}::jsonb, ${q.validUntil})`;
     },
     async updateQuote(q) {
       await ensure();
       await sql`UPDATE quotes SET customer = ${JSON.stringify(q.customer)}::jsonb, inputs = ${JSON.stringify(q.inputs)}::jsonb,
-        breakdown = ${JSON.stringify(q.breakdown)}::jsonb, notes = ${q.notes}, valid_until = ${q.validUntil}, updated_at = now()
+        breakdown = ${JSON.stringify(q.breakdown)}::jsonb, notes = ${q.notes}, offer = ${JSON.stringify(q.offer)}::jsonb, valid_until = ${q.validUntil}, updated_at = now()
         WHERE id = ${q.id}`;
     },
     async getQuote(id) {
@@ -223,6 +233,14 @@ function memoryStore(): Store {
     async deletePhoto(id) {
       photos.delete(id);
     },
+  };
+}
+
+function normalizeOffer(raw: unknown): QuoteOffer {
+  const o = (raw ?? {}) as Partial<QuoteOffer>;
+  return {
+    bonusIds: Array.isArray(o.bonusIds) ? o.bonusIds.filter((x): x is string => typeof x === "string") : [],
+    fastActionDeadline: typeof o.fastActionDeadline === "string" ? o.fastActionDeadline : null,
   };
 }
 

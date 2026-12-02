@@ -36,16 +36,19 @@ export const business = {
 } as const;
 
 export const nav = [
+  { href: "/offer", label: "The Offer" },
   { href: "/residential", label: "Residential" },
   { href: "/commercial", label: "Commercial" },
-  { href: "/services", label: "Services" },
   { href: "/pricing", label: "Pricing" },
   { href: "/gallery", label: "Gallery" },
   { href: "/faq", label: "FAQ" },
 ] as const;
 
 /** Links shown in the footer in addition to the main nav. */
-export const footerLinks = [{ href: "/service-areas", label: "Service Areas" }] as const;
+export const footerLinks = [
+  { href: "/services", label: "Services" },
+  { href: "/service-areas", label: "Service Areas" },
+] as const;
 
 export type Service = {
   slug: string;

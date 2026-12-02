@@ -2,6 +2,7 @@ import type { QuoteRecord } from "@/lib/db";
 import { formatMoney } from "@/lib/pricing";
 import { business } from "@/content/site";
 import { rates } from "@/content/rates";
+import { OfferStack } from "@/components/OfferStack";
 
 const STATUS_LABEL: Record<QuoteRecord["status"], string> = {
   draft: "Draft",
@@ -18,7 +19,7 @@ export function StatusPill({ status }: { status: QuoteRecord["status"] }) {
 }
 
 /** The itemized quote as the customer sees it. Shared by the owner view and the public page. */
-export function QuoteDocument({ quote, showInternal = false }: { quote: QuoteRecord; showInternal?: boolean }) {
+export function QuoteDocument({ quote, showInternal = false, fastActionOpen = true }: { quote: QuoteRecord; showInternal?: boolean; fastActionOpen?: boolean }) {
   const b = quote.breakdown;
   const i = quote.inputs;
   const created = new Date(quote.createdAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -84,6 +85,16 @@ export function QuoteDocument({ quote, showInternal = false }: { quote: QuoteRec
           <Fact k="Crew time" v={`${b.installHours} install hours${b.liftRequired ? ", lift required" : ""}`} />
         </dl>
       </section>
+
+      {quote.offer.bonusIds.length > 0 && (
+        <section className="border-b border-white/10 p-6 sm:p-8 print:border-black/10">
+          <h2 className="text-lg font-semibold">Your offer</h2>
+          <p className="mt-1 text-sm text-mist-dim print:text-black/70">What is included beyond the lights, and what it is worth.</p>
+          <div className="mt-5">
+            <OfferStack price={b.total} bonusIds={quote.offer.bonusIds} fastActionDeadline={quote.offer.fastActionDeadline} fastActionOpen={fastActionOpen} showCta={false} compact />
+          </div>
+        </section>
+      )}
 
       <section className="p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Itemized costs</h2>

@@ -60,8 +60,10 @@ export function ApproveForm({ quoteId, customerName }: { quoteId: string; custom
   return (
     <form action={action} className="card p-6 print:hidden">
       <input type="hidden" name="quoteId" value={quoteId} />
-      <p className="text-lg font-semibold">Ready to light it up?</p>
-      <p className="mt-1 text-sm text-mist-dim">Type your name to approve this quote. We&apos;ll reach out for the deposit and schedule your install.</p>
+      <p className="text-lg font-semibold">Lock in your install date</p>
+      <p className="mt-1 text-sm text-mist-dim">
+        Type your name to approve. We&apos;ll text you for the 50% deposit, hold your date, and every guarantee above applies.
+      </p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <input className="input" name="approverName" placeholder={customerName} required aria-label="Your name" />
         <button type="submit" className="btn btn-primary shrink-0" disabled={pending}>

@@ -7,6 +7,7 @@ import { ADMIN_COOKIE, isValidAdminCookie } from "@/lib/admin-auth";
 import { db, newId, type Customer, type PhotoRecord, type QuoteRecord, type QuoteStatus } from "@/lib/db";
 import { computeQuote, sanitize } from "@/lib/pricing";
 import { rates } from "@/content/rates";
+import { offer as offerContent } from "@/content/offer";
 import { sendQuoteEmail } from "@/lib/email";
 import { business } from "@/content/site";
 
@@ -51,6 +52,14 @@ export async function saveQuote(_prev: SaveQuoteState, formData: FormData): Prom
   const validDays = Math.max(1, Math.min(90, Number(text(formData, "validDays", 3)) || rates.terms.quoteValidDays));
   const validUntil = new Date(Date.now() + validDays * 86_400_000).toISOString().slice(0, 10);
   const notes = text(formData, "notes", 2000);
+  const validBonusIds = new Set<string>(offerContent.bonuses.map((b) => b.id));
+  const bonusIds = formData
+    .getAll("bonuses")
+    .filter((b): b is string => typeof b === "string" && validBonusIds.has(b));
+  const fastActionHours = Math.max(0, Math.min(24 * 30, Number(text(formData, "fastActionHours", 5)) || 0));
+  const hasFastAction = bonusIds.some((id) => offerContent.bonuses.find((b) => b.id === id)?.fastAction);
+  const fastActionDeadline = hasFastAction && fastActionHours > 0 ? new Date(Date.now() + fastActionHours * 3_600_000).toISOString() : null;
+  const quoteOffer = { bonusIds, fastActionDeadline };
 
   const photos: PhotoRecord[] = [];
   const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);
@@ -68,7 +77,7 @@ export async function saveQuote(_prev: SaveQuoteState, formData: FormData): Prom
     const prev = await store.getQuote(existingId);
     if (!prev) return { error: "That quote no longer exists." };
     if (prev.photoIds.length + photos.length > MAX_PHOTOS) return { error: `A quote can hold up to ${MAX_PHOTOS} photos.` };
-    await store.updateQuote({ ...prev, customer, inputs, breakdown, notes, validUntil });
+    await store.updateQuote({ ...prev, customer, inputs, breakdown, notes, offer: quoteOffer, validUntil });
   } else {
     id = newId(10);
     const now = new Date().toISOString();
@@ -81,6 +90,7 @@ export async function saveQuote(_prev: SaveQuoteState, formData: FormData): Prom
       inputs,
       breakdown,
       notes,
+      offer: quoteOffer,
       validUntil,
       approvedAt: null,
       approvedBy: null,

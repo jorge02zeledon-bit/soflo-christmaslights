@@ -28,7 +28,9 @@ async function CustomerQuote({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const quote = await db().getQuote(id);
   if (!quote) notFound();
-  const expired = quote.status === "expired" || quote.validUntil < new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const expired = quote.status === "expired" || quote.validUntil < now.toISOString().slice(0, 10);
+  const fastActionOpen = quote.status === "approved" || !quote.offer.fastActionDeadline || new Date(quote.offer.fastActionDeadline) > now;
 
   return (
     <>
@@ -41,7 +43,7 @@ async function CustomerQuote({ params }: { params: Promise<{ id: string }> }) {
         </p>
         <PrintButton />
       </div>
-      <QuoteDocument quote={quote} />
+      <QuoteDocument quote={quote} fastActionOpen={fastActionOpen} />
       <div className="mt-6">
         {quote.status === "approved" ? (
           <div className="card border-holly/40 bg-holly/10 p-6 text-center print:hidden" role="status">

@@ -33,6 +33,19 @@ status or edit it. The customer link (`/q/<id>`) shows the photos, what was
 measured, every cost line grouped by category, tax, total, deposit and an
 "Approve quote" button that emails you.
 
+### The offer
+
+`src/content/offer.ts` holds the Grand Slam Offer (named after Alex Hormozi's
+"$100M Offers" structure): name, headline, dream outcome, the value stack
+with a dollar value per item, named bonuses (each answering an objection,
+one of them a fast-action bonus), three guarantees, scarcity numbers and a
+booking deadline. It renders on the home page, on `/offer`, in the yellow
+bar above the header (hidden once `urgency.bookBy` passes) and inside every
+customer quote, where the quote total is shown against the stacked value.
+In the quote builder the owner unticks any bonus not offered on that job and
+sets the fast-action window. Keep `scarcity` and `urgency.bookBy` truthful
+and update them through the season.
+
 ### How pricing works
 
 All rates live in **`src/content/rates.ts`**: light rental per foot, palm
