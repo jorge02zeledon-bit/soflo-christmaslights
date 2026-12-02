@@ -1,8 +1,8 @@
 /**
  * The Grand Slam Offer, structured the way Alex Hormozi's "$100M Offers"
  * lays it out. Everything here is editable copy and numbers; nothing is
- * computed. Keep scarcity and urgency numbers TRUE: update slotsRemaining
- * and bookBy as the season moves, or the offer loses its power fast.
+ * computed. There is no slot count or calendar deadline to maintain: the
+ * only urgency is the per-quote fast-action window, which runs by itself.
  *
  * Value equation: (Dream outcome × Perceived likelihood) ÷ (Time delay × Effort & sacrifice).
  * Each part of the offer below exists to push one of those four levers.
@@ -82,7 +82,7 @@ export const offer = {
 
   /** Why we can afford to be this generous (the "reason why"). */
   reasonWhy:
-    "This is our founding season in South Florida. We want 25 flagship homes we can photograph and point to next year, so the first 25 clients get bonuses we will not be able to offer again.",
+    "This is our founding season in South Florida. We want homes we can photograph and point to next year, so founding clients get bonuses we will not offer again once we are established.",
 
   /** Dream outcome, in the customer's words. */
   dreamOutcome: [
@@ -101,23 +101,13 @@ export const offer = {
   /** Guarantees: reverse the risk. Keep them bold and keep them. */
   guarantees,
 
-  /** Scarcity: real capacity, updated by hand through the season. */
-  scarcity: {
-    slotsRemaining: 7,
-    periodLabel: "install slots left this season",
-    foundingClientsTotal: 25,
-    foundingClientsRemaining: 18,
-  },
-
-  /** Urgency: a real calendar deadline and a per-quote fast-action window. */
+  /** Urgency: a per-quote fast-action window, set automatically when a quote is sent. */
   urgency: {
-    bookBy: "2026-12-12",
-    bookByLabel: "Book by December 12 to be lit before the holidays",
     fastActionHours: 72,
   },
 
   /** The ask. */
-  cta: "Claim one of the remaining slots",
+  cta: "Get my quote",
 } as const;
 
 export const bonusById = (id: string): Bonus | undefined => offer.bonuses.find((b) => b.id === id);

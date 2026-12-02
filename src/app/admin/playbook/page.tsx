@@ -19,19 +19,11 @@ export default function PlaybookPage() {
       <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">How to present the offer at the house</h1>
       <p className="mt-4 leading-relaxed text-mist-dim">{playbook.intro}</p>
 
-      <div className="card mt-8 p-6">
-        <p className="font-semibold">Today&apos;s numbers (from the offer settings)</p>
-        <ul className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          <li>
-            <span className="text-gold">{offer.scarcity.slotsRemaining}</span> {offer.scarcity.periodLabel}
-          </li>
-          <li>
-            <span className="text-gold">{offer.scarcity.foundingClientsRemaining}</span> of {offer.scarcity.foundingClientsTotal} founding-client bonus packages left
-          </li>
-          <li>Fast-action window: {offer.urgency.fastActionHours} hours from sending the quote</li>
-          <li>Booking deadline: {offer.urgency.bookBy}</li>
-        </ul>
-        <p className="mt-3 text-xs text-mist-dim">If these are wrong, stop and tell the owner before your next visit. The crew says these out loud.</p>
+      <div className="card mt-8 p-6 text-sm">
+        <p className="font-semibold">The only deadline</p>
+        <p className="mt-2 text-mist-dim">
+          Every quote carries a {offer.urgency.fastActionHours}-hour fast-action window that starts when you save it. The customer sees the exact time on their quote. There is no slot count and no season deadline to track. We take every house we can light.
+        </p>
       </div>
 
       <h2 className="mt-12 text-2xl font-semibold">Rules</h2>
@@ -44,7 +36,7 @@ export default function PlaybookPage() {
         ))}
       </ol>
 
-      <h2 className="mt-12 text-2xl font-semibold">The seven steps</h2>
+      <h2 className="mt-12 text-2xl font-semibold">The five steps</h2>
       <ol className="mt-6 space-y-6">
         {playbook.steps.map((s, i) => (
           <li key={s.title} className="card p-6">
@@ -111,7 +103,7 @@ export default function PlaybookPage() {
       </div>
       <p className="mt-6 text-xs text-mist-dim">
         Placeholders in braces: {"{first}"} customer first name, {"{link}"} the quote link, {"{deadline}"} the fast-action deadline shown on the quote,{" "}
-        {"{date1}"}/{"{date2}"} the next open install dates, {"{slots}"} the real slot count.
+        {"{date}"} the install date you agree on.
       </p>
     </section>
   );

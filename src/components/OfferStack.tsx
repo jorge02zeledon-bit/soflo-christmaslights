@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cacheLife } from "next/cache";
 import { bonusById, bonusTotal, coreValueTotal, offer } from "@/content/offer";
 import { Check } from "@/components/Icons";
 
@@ -7,7 +6,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**
  * The full offer presentation: dream outcome, value stack, guarantees,
- * scarcity and urgency. Shown in the crew playbook and inside
+ * reason why. Shown in the crew playbook and inside
  * each customer quote (where `price` and the chosen bonuses are known).
  */
 export function OfferStack({
@@ -123,16 +122,9 @@ export function OfferStack({
         </div>
       </div>
 
-      {/* Scarcity + urgency + reason why */}
+      {/* Reason why */}
       <div className="card grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center">
-        <div>
-          <p className="text-sm leading-relaxed text-mist-dim">{offer.reasonWhy}</p>
-          <p className="mt-3 text-sm font-semibold">
-            <span className="text-gold">{offer.scarcity.slotsRemaining}</span> {offer.scarcity.periodLabel} ·{" "}
-            <span className="text-gold">{offer.scarcity.foundingClientsRemaining}</span> of {offer.scarcity.foundingClientsTotal} founding-client bonuses left
-          </p>
-          <BookBy />
-        </div>
+        <p className="text-sm leading-relaxed text-mist-dim">{offer.reasonWhy}</p>
         {showCta && (
           <Link href="/quote" className="btn btn-primary justify-self-start md:justify-self-end">
             {offer.cta}
@@ -154,15 +146,6 @@ function StackRow({ title, text, value, highlight = false, footnote }: { title: 
       <span className="shrink-0 text-sm tabular-nums text-mist-dim">{value}</span>
     </li>
   );
-}
-
-/** The calendar deadline, shown only while it is still ahead. Cached hourly so static pages can include it. */
-async function BookBy() {
-  "use cache";
-  cacheLife("hours");
-  const today = new Date().toISOString().slice(0, 10);
-  if (offer.urgency.bookBy < today) return null;
-  return <p className="mt-1 text-sm text-mist-dim">{offer.urgency.bookByLabel}.</p>;
 }
 
 function formatDeadline(iso: string) {
