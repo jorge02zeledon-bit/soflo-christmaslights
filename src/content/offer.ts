@@ -13,10 +13,6 @@ export type Guarantee = { name: string; text: string };
 
 const core: CoreItem[] = [
   { title: "Custom lighting design on a photo of your home", text: "You approve the exact lines and colors before install day.", value: 150 },
-  { title: "Commercial-grade C9 LED lights, cut to your rooflines", text: "Not store strands. Brighter, cooler, and they last.", value: 0, valueNote: "included in your quote" },
-  { title: "Insured two-person crew, installed in one visit", text: "Tested after dark the same night.", value: 0, valueNote: "included in your quote" },
-  { title: "In-season service visits", text: "A dark bulb or section fixed within 3 business days, no extra charge.", value: 0, valueNote: "included in your quote" },
-  { title: "Labeled off-season storage", text: "Nothing in your garage. Add January takedown and you never touch a ladder.", value: 0, valueNote: "included in your quote" },
 ];
 
 const bonuses: Bonus[] = [
