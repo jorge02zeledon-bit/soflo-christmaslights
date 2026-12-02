@@ -29,6 +29,7 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
   const [overrideOpen, setOverrideOpen] = useState((initial?.inputs?.priceOverride ?? 0) > 0);
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [busy, setBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState<SaveQuoteState, FormData>(saveQuote, {});
   const formRef = useRef<HTMLFormElement>(null);
   const quote = useMemo(() => computeQuote(inputs), [inputs]);
@@ -39,13 +40,24 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
   async function addFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
     setBusy(true);
+    setPhotoError(null);
     try {
       const next: Photo[] = [];
+      const failed: string[] = [];
       for (const file of Array.from(list).slice(0, 12 - photos.length)) {
-        const compressed = await compressImage(file);
-        next.push({ file: compressed, url: URL.createObjectURL(compressed), caption: "" });
+        try {
+          const compressed = await compressImage(file);
+          next.push({ file: compressed, url: URL.createObjectURL(compressed), caption: "" });
+        } catch {
+          failed.push(file.name || "photo");
+        }
       }
       setPhotos((p) => [...p, ...next]);
+      if (failed.length) {
+        setPhotoError(
+          `Couldn't read ${failed.length === 1 ? "this photo" : `${failed.length} photos`} (${failed.join(", ")}). Take it again with “Take photo”, or on iPhone set Settings → Camera → Formats → Most Compatible and retry.`,
+        );
+      }
     } finally {
       setBusy(false);
     }
@@ -104,6 +116,12 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
           </label>
           <span className="self-center text-xs text-mist-dim">{photos.length + (initial?.existingPhotoIds.length ?? 0)} / 12</span>
         </div>
+        <p className="mt-2 text-xs text-mist-dim">Any size is fine. Photos are shrunk on your phone before upload, so big camera shots work on cellular.</p>
+        {photoError && (
+          <p className="mt-3 rounded-xl border border-ember/40 bg-ember/10 px-4 py-3 text-sm" role="alert">
+            {photoError}
+          </p>
+        )}
         {(photos.length > 0 || (initial?.existingPhotoIds.length ?? 0) > 0) && (
           <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {initial?.existingPhotoIds.map((pid) => (
@@ -419,23 +437,65 @@ function NumField({ label, name, value, onChange, step = 1, max }: { label: stri
   );
 }
 
-/** Downscale to 1600 px on the long side and re-encode as JPEG so uploads stay small on cellular. */
+/** Upload target per photo. The server allows a little more; the body limit covers 12 of these. */
+const PHOTO_TARGET_BYTES = 850_000;
+
+/**
+ * Shrink a camera photo on the phone before upload: decode (with EXIF rotation),
+ * scale down, and re-encode as JPEG, stepping quality and size down until it is
+ * under the target. Throws when the browser cannot decode the file (for example
+ * HEIC on a non-Apple browser) so the caller can tell the owner instead of
+ * uploading a huge original that the server would reject.
+ */
 async function compressImage(file: File): Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const maxSide = 1600;
-    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return file;
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob: Blob | null = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    if (!blob) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
-  } catch {
-    return file;
+  const source = await decodeImage(file);
+  const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+  let maxSide = 1600;
+  let quality = 0.82;
+  let best: Blob | null = null;
+  for (let attempt = 0; attempt < 7; attempt++) {
+    const blob = await encodeJpeg(source, maxSide, quality);
+    if (!blob) break;
+    best = blob;
+    if (blob.size <= PHOTO_TARGET_BYTES) break;
+    if (quality > 0.6) quality -= 0.1;
+    else maxSide = Math.round(maxSide * 0.8);
   }
+  if ("close" in source) source.close();
+  if (!best) throw new Error("encode failed");
+  return new File([best], name, { type: "image/jpeg" });
+}
+
+type Decoded = ImageBitmap | HTMLImageElement;
+
+async function decodeImage(file: File): Promise<Decoded> {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    /* fall through to the <img> path, which Safari uses for HEIC */
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+    await img.decode();
+    if (!img.naturalWidth) throw new Error("empty image");
+    return img;
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+}
+
+function encodeJpeg(source: Decoded, maxSide: number, quality: number): Promise<Blob | null> {
+  const w = "naturalWidth" in source ? source.naturalWidth : source.width;
+  const h = "naturalHeight" in source ? source.naturalHeight : source.height;
+  const scale = Math.min(1, maxSide / Math.max(w, h));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(w * scale));
+  canvas.height = Math.max(1, Math.round(h * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return Promise.resolve(null);
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 }

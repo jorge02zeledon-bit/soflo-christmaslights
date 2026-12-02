@@ -12,7 +12,7 @@ import { sendQuoteEmail } from "@/lib/email";
 import { business } from "@/content/site";
 
 const MAX_PHOTOS = 12;
-const MAX_PHOTO_BYTES = 1_200_000;
+const MAX_PHOTO_BYTES = 2_500_000;
 
 async function requireAdmin() {
   const store = await cookies();
@@ -66,7 +66,7 @@ export async function saveQuote(_prev: SaveQuoteState, formData: FormData): Prom
   const captions = formData.getAll("photoCaptions").map((c) => (typeof c === "string" ? c.slice(0, 120) : ""));
   for (const [idx, file] of files.slice(0, MAX_PHOTOS).entries()) {
     if (!file.type.startsWith("image/")) continue;
-    if (file.size > MAX_PHOTO_BYTES) return { error: `Photo ${idx + 1} is too large after compression. Try again.` };
+    if (file.size > MAX_PHOTO_BYTES) return { error: `Photo ${idx + 1} is still ${(file.size / 1_000_000).toFixed(1)} MB after shrinking. Remove it and take it again with “Take photo”.` };
     const buf = Buffer.from(await file.arrayBuffer());
     photos.push({ id: newId(14), quoteId: "", contentType: file.type, caption: captions[idx] ?? "", data: buf.toString("base64") });
   }

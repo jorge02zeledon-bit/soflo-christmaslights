@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
       // Quote photos are compressed client-side to ~300 KB each; allow a dozen per save.
-      bodySizeLimit: "12mb",
+      bodySizeLimit: "16mb",
     },
   },
   partialPrefetching: true,
