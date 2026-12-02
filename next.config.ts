@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // The offer is presented by the quote crew, not on a public page.
+    return [{ source: "/offer", destination: "/quote", permanent: false }];
+  },
   /* config options here */
   cacheComponents: true,
   experimental: {

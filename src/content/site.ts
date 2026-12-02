@@ -36,7 +36,6 @@ export const business = {
 } as const;
 
 export const nav = [
-  { href: "/offer", label: "The Offer" },
   { href: "/residential", label: "Residential" },
   { href: "/commercial", label: "Commercial" },
   { href: "/pricing", label: "Pricing" },

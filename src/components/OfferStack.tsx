@@ -7,7 +7,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 /**
  * The full offer presentation: dream outcome, value stack, guarantees,
- * scarcity and urgency. Used on the home page, the /offer page and inside
+ * scarcity and urgency. Shown in the crew playbook and inside
  * each customer quote (where `price` and the chosen bonuses are known).
  */
 export function OfferStack({
@@ -167,23 +167,4 @@ async function BookBy() {
 
 function formatDeadline(iso: string) {
   return new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-}
-
-/** Thin bar above the header: one line of urgency and scarcity. Hidden once the booking deadline passes. */
-export async function UrgencyBar() {
-  "use cache";
-  cacheLife("hours");
-  const today = new Date().toISOString().slice(0, 10);
-  if (offer.urgency.bookBy < today) return null;
-  return (
-    <div className="bg-gold text-night-950 print:hidden">
-      <Link href="/offer" className="mx-auto flex max-w-7xl items-center justify-center gap-2 px-5 py-2 text-center text-xs font-semibold sm:text-sm">
-        <span>{offer.urgency.bookByLabel}.</span>
-        <span className="hidden sm:inline">
-          {offer.scarcity.slotsRemaining} {offer.scarcity.periodLabel}.
-        </span>
-        <span className="underline underline-offset-2">See the offer →</span>
-      </Link>
-    </div>
-  );
 }

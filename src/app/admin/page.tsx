@@ -21,6 +21,9 @@ export default function AdminHome() {
           <h1 className="mt-2 text-3xl font-semibold">Quotes</h1>
         </div>
         <div className="flex gap-2">
+          <Link href="/admin/playbook" className="btn btn-ghost">
+            Crew playbook
+          </Link>
           <form action={logout}>
             <button type="submit" className="btn btn-ghost">
               Sign out

@@ -39,9 +39,10 @@ measured, every cost line grouped by category, tax, total, deposit and an
 "$100M Offers" structure): name, headline, dream outcome, the value stack
 with a dollar value per item, named bonuses (each answering an objection,
 one of them a fast-action bonus), three guarantees, scarcity numbers and a
-booking deadline. It renders on the home page, on `/offer`, in the yellow
-bar above the header (hidden once `urgency.bookBy` passes) and inside every
-customer quote, where the quote total is shown against the stacked value.
+booking deadline. It is not shown on the public site. It renders inside every
+customer quote, where the quote total is shown against the stacked value,
+and the quote crew presents it in person following `/admin/playbook`
+(content in `src/content/playbook.ts`).
 In the quote builder the owner unticks any bonus not offered on that job and
 sets the fast-action window. Keep `scarcity` and `urgency.bookBy` truthful
 and update them through the season.

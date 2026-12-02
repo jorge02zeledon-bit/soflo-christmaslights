@@ -231,7 +231,12 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
         </div>
       </Block>
 
-      <Block title="Offer stack" hint="Bonuses the customer sees on their quote with dollar values. Untick anything you don't want to give on this job.">
+      <Block title="Offer stack" hint="Bonuses the customer sees on their quote with dollar values. Untick anything you don't want to give on this job. Present it the way the crew playbook says.">
+        <p className="mb-4 text-xs">
+          <Link href="/admin/playbook" className="font-semibold text-gold" target="_blank">
+            Open the crew playbook →
+          </Link>
+        </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {offer.bonuses.map((b) => (
             <label key={b.id} className="flex items-start gap-3 rounded-xl border border-white/10 px-4 py-3 text-sm has-[:checked]:border-gold">

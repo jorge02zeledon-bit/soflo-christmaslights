@@ -5,8 +5,6 @@ import { GalleryCard, PackageCard, ServiceCard } from "@/components/Cards";
 import { FaqList } from "@/components/Faq";
 import { CtaBand } from "@/components/CtaBand";
 import { QuoteForm } from "@/components/QuoteForm";
-import { OfferStack } from "@/components/OfferStack";
-import { offer } from "@/content/offer";
 import { business, faqs, gallery, packages, processSteps, services, serviceAreas, whyUs } from "@/content/site";
 import { Check } from "@/components/Icons";
 
@@ -141,18 +139,6 @@ export default function HomePage() {
           </Link>
         </p>
       </Section>
-
-      {/* The offer */}
-      <section className="border-y border-white/5 bg-night-900/60">
-        <Section eyebrow="Founding season offer" title={offer.name} intro={offer.headline} className="py-20">
-          <OfferStack compact />
-          <p className="mt-6 text-sm text-mist-dim">
-            <Link href="/offer" className="font-semibold text-gold">
-              Read the full offer →
-            </Link>
-          </p>
-        </Section>
-      </section>
 
       {/* Gallery preview */}
       <section className="border-y border-white/5 bg-night-900/60">
