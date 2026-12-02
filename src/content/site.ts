@@ -21,7 +21,7 @@ export const business = {
     country: "US",
   },
   hours: "Mon – Sat, 8am – 7pm",
-  season: "Installs run October through mid-December. Takedowns in January.",
+  season: "Installs run October through mid-December. Optional takedowns in January.",
   social: {
     instagram: "https://instagram.com/soflochristmaslights",
     instagramHandle: "@soflochristmaslights",
@@ -125,12 +125,12 @@ export const services: Service[] = [
   },
   {
     slug: "maintenance",
-    title: "Maintenance, Takedown & Storage",
+    title: "Service, Takedown & Storage",
     summary:
-      "If a bulb goes out, we come back. After the holidays we take everything down and store it for you.",
+      "If a bulb goes out, we come back. After the holidays, add January takedown and we take everything down for you.",
     details: [
-      "Free service calls all season long, fixed within 48 hours",
-      "Takedown scheduled in January, no ladders for you",
+      "In-season service visits within 3 business days, no extra charge",
+      "January takedown as an add-on, priced on your quote",
       "Labeled, climate-controlled storage until next season",
       "Early-bird rebooking discounts for returning clients",
     ],
@@ -181,7 +181,7 @@ export const packages: Package[] = [
       "Front roofline, eaves and gables",
       "Choice of warm white, cool white or multicolor",
       "Timer included",
-      "Install, maintenance and takedown",
+      "Install and in-season service; takedown add-on",
     ],
   },
   {
@@ -196,7 +196,7 @@ export const packages: Package[] = [
       "One 36\" lit wreath or garland accent",
       "Pathway or hedge lighting",
       "Smart controller with app scheduling",
-      "Install, maintenance, takedown and storage",
+      "Install, in-season service and storage; takedown add-on",
     ],
     highlighted: true,
   },
@@ -212,15 +212,15 @@ export const packages: Package[] = [
       "Mega tree, arches or animated display",
       "Garland on columns, railings and balconies",
       "Priority install window",
-      "Install, maintenance, takedown and storage",
+      "Install, in-season service and storage; takedown add-on",
     ],
   },
 ];
 
 export const pricingNotes = [
-  "Every quote is built line by line on site: light rental per foot, clips and controls, crew hours, ladders or lift, takedown, storage, the repair guarantee, travel and tax. You see each one before you approve.",
+  "Every quote is built line by line on site: light rental per foot, clips and controls, crew hours, ladders or lift, storage, the service plan, travel and tax. You see each one before you approve.",
   "Our seasonal minimum is $1,650. A professional display is a premium service, and below that amount neither side's time is well spent.",
-  "Prices include professional-grade LED lights, all hardware, installation, in-season maintenance and January takedown. You never buy or store lights.",
+  "Prices include professional-grade LED lights, all hardware, installation, in-season service and storage. You never buy or store lights. January takedown is an add-on, priced as its own line on your quote; skip it and you take the lights down yourself and we collect the labeled bins.",
   "Returning clients re-install at roughly 60–70% of the first-year price because the lights are already cut to your home.",
   "Two-story homes, tile roofs and flat roofs may carry a small lift or safety surcharge; it is always itemized on your quote.",
   "Commercial and HOA pricing is quoted after a site walk.",
@@ -240,12 +240,12 @@ export const whyUs = [
     text: "Commercial C9 bulbs and mini lights that stay bright, run cool and use a fraction of the power of store-bought strands.",
   },
   {
-    title: "Repairs within 48 hours",
-    text: "If a bulb or section goes dark, text us. We come back and fix it free, usually the next day.",
+    title: "Service visits included",
+    text: "If a bulb or section goes dark, text us. We schedule a service visit within 3 business days at no extra charge.",
   },
   {
-    title: "Takedown and storage included",
-    text: "In January we take everything down, label it and store it. Next year's install is faster and cheaper.",
+    title: "Storage included, takedown optional",
+    text: "Your lights are labeled and stored for next year. Add January takedown and you never touch a ladder.",
   },
 ] as const;
 
@@ -310,7 +310,7 @@ export const faqs = [
   },
   {
     q: "What if a bulb or section goes out?",
-    a: "Call or text us. Repairs are free all season and we aim to fix anything within 48 hours, usually faster. Most issues are resolved in a single quick visit.",
+    a: "Call or text us. In-season service visits are included and scheduled within 3 business days. Most issues are resolved in a single quick visit.",
   },
   {
     q: "Are you licensed and insured?",
@@ -326,11 +326,11 @@ export const faqs = [
   },
   {
     q: "When do the lights come down?",
-    a: "Takedowns run from the first week of January through the end of the month. Tell us if you prefer earlier or later and we'll schedule around you.",
+    a: "January takedown is an add-on priced on your quote. If you add it, takedowns run from the first week of January through the end of the month on a date we schedule around you. If you skip it, you take the lights down yourself and we collect the labeled bins for storage.",
   },
   {
     q: "What about hurricane season or storms?",
-    a: "Our season starts after peak hurricane season, but South Florida storms still happen. Everything is secured for wind, and if a storm damages your display we repair it at no charge.",
+    a: "Our season starts after peak hurricane season, but South Florida storms still happen. Everything is secured for wind. If a storm knocks something loose, text us and we schedule a service visit; damage from a named storm is quoted separately.",
   },
   {
     q: "How is payment handled?",
@@ -388,12 +388,12 @@ export const residential = {
       text: "Lights come on at dusk and off when you choose. Signature and Showstopper packages add app control from your phone.",
     },
     {
-      title: "Free repairs all season",
-      text: "A bulb out or a section dark? Text us and we are back within 48 hours, usually the next day, at no charge.",
+      title: "Service visits all season",
+      text: "A bulb out or a section dark? Text us and we schedule a visit within 3 business days at no extra charge.",
     },
     {
-      title: "Takedown in January",
-      text: "We schedule removal around you, label everything and store it, so next year's install is quicker and cheaper.",
+      title: "Takedown in January, if you want it",
+      text: "Add takedown to your quote and we remove, label and store everything on a date around you. Skip it and we just collect the bins.",
     },
   ],
   serviceSlugs: ["roofline", "palms-and-trees", "wreaths-and-garland", "yard-displays", "maintenance"],
@@ -458,7 +458,7 @@ export const commercial = {
     { step: "01", title: "Site walk", text: "A 30-minute visit to measure, check power and hear what you want the property to say in December." },
     { step: "02", title: "Proposal", text: "A rendered plan with itemized pricing, install dates and maintenance terms, usually within two business days." },
     { step: "03", title: "Install", text: "Scheduled around your operating hours, tested after dark, controllers set to your schedule." },
-    { step: "04", title: "Season support & removal", text: "Priority repairs through the season, then removal and storage in January on a date you choose." },
+    { step: "04", title: "Season support & removal", text: "Service visits through the season, and optional removal and storage in January on a date you choose." },
   ],
   faqs: [
     {

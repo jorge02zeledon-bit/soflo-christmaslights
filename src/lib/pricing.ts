@@ -21,6 +21,8 @@ export type QuoteInputs = {
   megaTree: MegaTreeSize;
   archways: number;
   smartController: boolean;
+  /** January takedown add-on. Off means the customer takes the lights down and we collect the bins. */
+  takedown: boolean;
   rush: boolean;
   discountPercent: number;
 };
@@ -46,6 +48,7 @@ export const defaultInputs: QuoteInputs = {
   megaTree: "none",
   archways: 0,
   smartController: false,
+  takedown: true,
   rush: false,
   discountPercent: 0,
 };
@@ -137,6 +140,10 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
     rates.labor.hoursPerMegaTree[i.megaTree] +
     i.archways * rates.labor.hoursPerArchway;
   const installHours = Math.max(rates.labor.minimumInstallHours, r2(rooflineHours + groundHours));
+  // Older saved quotes have no takedown flag; they were priced with takedown.
+  const takedown = i.takedown !== false;
+  const visits = takedown ? 2 : 1;
+  const visitsLabel = takedown ? "2 visits" : "1 visit";
   const takedownHours = r2(installHours * rates.labor.takedownShare);
   const labor: QuoteLine[] = [
     {
@@ -144,12 +151,14 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
       detail: `${installHours} crew hours × ${money(rates.labor.crewHourly)}/hr, tested after dark`,
       amount: installHours * rates.labor.crewHourly,
     },
-    {
-      label: "January takedown",
+  ];
+  if (takedown) {
+    labor.push({
+      label: "January takedown (add-on)",
       detail: `${takedownHours} crew hours × ${money(rates.labor.crewHourly)}/hr, scheduled around you`,
       amount: takedownHours * rates.labor.crewHourly,
-    },
-  ];
+    });
+  }
 
   /* ---------------- Equipment & access ---------------- */
   const liftRequired =
@@ -159,15 +168,15 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
   const equipment: QuoteLine[] = [
     {
       label: "Ladders, roof hooks & fall protection",
-      detail: `2 visits × ${money(rates.equipment.laddersPerVisit)} (install and takedown)`,
-      amount: 2 * rates.equipment.laddersPerVisit,
+      detail: `${visitsLabel} × ${money(rates.equipment.laddersPerVisit)}${takedown ? " (install and takedown)" : ""}`,
+      amount: visits * rates.equipment.laddersPerVisit,
     },
   ];
   if (liftRequired) {
     equipment.push({
       label: "Towable lift rental",
-      detail: `2 visits × ${money(rates.equipment.liftPerVisit)}, needed for ${i.stories >= 3 ? "three stories" : i.palmsTall > 0 ? "palms over 25 ft" : "a two-story tile roof"}`,
-      amount: 2 * rates.equipment.liftPerVisit,
+      detail: `${visitsLabel} × ${money(rates.equipment.liftPerVisit)}, needed for ${i.stories >= 3 ? "three stories" : i.palmsTall > 0 ? "palms over 25 ft" : "a two-story tile roof"}`,
+      amount: visits * rates.equipment.liftPerVisit,
     });
   }
 
@@ -176,12 +185,12 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
   const service: QuoteLine[] = [
     {
       label: "Off-season storage",
-      detail: "Labeled and stored in climate control until next season",
+      detail: takedown ? "Labeled and stored in climate control until next season" : "You take the lights down in January; we collect the labeled bins and store them",
       amount: Math.max(rates.service.storageMinimum, lightsSubtotal * rates.service.storageShareOfLights),
     },
     {
-      label: "Season-long repair guarantee",
-      detail: "Any bulb or section fixed within 48 hours at no charge",
+      label: "In-season service plan",
+      detail: "A dark bulb or section fixed on a service visit within 3 business days, no extra charge",
       amount: lightsSubtotal * rates.service.repairGuaranteeShareOfLights,
     },
   ];
@@ -190,7 +199,7 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
   const laborSubtotal = sum(labor);
   const equipmentSubtotal = sum(equipment);
   const fees: QuoteLine[] = [
-    { label: `Truck, fuel & travel, ${i.county}`, detail: "Both visits", amount: rates.fees.travelByCounty[i.county] },
+    { label: `Truck, fuel & travel, ${i.county}`, detail: takedown ? "Both visits" : "Install visit", amount: rates.fees.travelByCounty[i.county] },
     {
       label: "Insurance, permits & overhead",
       detail: `${Math.round(rates.fees.insuranceShareOfLaborEquipment * 100)}% of labor and equipment`,
@@ -201,9 +210,9 @@ export function computeQuote(input: QuoteInputs): QuoteBreakdown {
   const rawCategories: QuoteCategory[] = [
     { key: "lights", title: "Lights (seasonal rental)", description: "Commercial-grade LEDs we own, cut to your home and maintained all season.", lines: lights, subtotal: lightsSubtotal },
     { key: "hardware", title: "Hardware & controls", description: "Clips matched to your roof, weatherproof cords and the timer or controller.", lines: hardware, subtotal: sum(hardware) },
-    { key: "labor", title: "Installation & takedown labor", description: "Insured two-person crew. Install tested after dark; takedown in January.", lines: labor, subtotal: laborSubtotal },
+    { key: "labor", title: takedown ? "Installation & takedown labor" : "Installation labor", description: takedown ? "Insured two-person crew. Install tested after dark; takedown in January." : "Insured two-person crew, install tested after dark. January takedown not included.", lines: labor, subtotal: laborSubtotal },
     { key: "equipment", title: "Equipment & access", description: "Ladders, safety gear and, when the property needs it, a lift.", lines: equipment, subtotal: equipmentSubtotal },
-    { key: "service", title: "Storage & repair guarantee", description: "Your lights stored for next year and fixed free if anything goes dark.", lines: service, subtotal: sum(service) },
+    { key: "service", title: "Storage & in-season service", description: "Your lights stored for next year, and a service visit if anything goes dark.", lines: service, subtotal: sum(service) },
     { key: "fees", title: "Travel & fees", description: "Fuel, travel, insurance and permits.", lines: fees, subtotal: sum(fees) },
   ];
   const categories: QuoteCategory[] = rawCategories.map((c) => ({ ...c, subtotal: r2(c.subtotal), lines: c.lines.map((l) => ({ ...l, amount: r2(l.amount) })) }));
@@ -274,6 +283,8 @@ export function sanitize(raw: Partial<QuoteInputs> | Record<string, unknown>): Q
     megaTree,
     archways: Math.round(num(x.archways, 20)),
     smartController: x.smartController === true || x.smartController === "on" || x.smartController === "true",
+    // Defaults to true so quotes saved before the add-on existed keep their takedown.
+    takedown: !(x.takedown === false || x.takedown === "false" || x.takedown === "off"),
     rush: x.rush === true || x.rush === "on" || x.rush === "true",
     discountPercent: Math.min(50, num(x.discountPercent, 50)),
   };

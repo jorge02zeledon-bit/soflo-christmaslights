@@ -34,7 +34,7 @@ export default function QuotePage() {
           </div>
           <ul className="mt-8 space-y-3 text-sm text-mist-dim">
             <li>✓ Licensed and insured crews</li>
-            <li>✓ Lights, install, repairs and takedown included</li>
+            <li>✓ Lights, install, service visits and storage included</li>
             <li>✓ 50% deposit holds your date, balance after you see it lit</li>
           </ul>
         </div>

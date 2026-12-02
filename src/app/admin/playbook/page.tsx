@@ -22,7 +22,7 @@ export default function PlaybookPage() {
       <div className="card mt-8 p-6 text-sm">
         <p className="font-semibold">The only deadline</p>
         <p className="mt-2 text-mist-dim">
-          Every quote carries a {offer.urgency.fastActionHours}-hour fast-action window that starts when you save it. The customer sees the exact time on their quote. There is no slot count and no season deadline to track. We take every house we can light.
+          Every quote carries a {offer.urgency.fastActionHours}-hour fast-action window that starts when you save it. The customer sees the exact time on their quote. There is no slot count and no season deadline to track; we take every house we can light. Your one follow-up job is the reminder text, 24 hours before that window closes.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export default function PlaybookPage() {
       </div>
       <p className="mt-6 text-xs text-mist-dim">
         Placeholders in braces: {"{first}"} customer first name, {"{link}"} the quote link, {"{deadline}"} the fast-action deadline shown on the quote,{" "}
-        {"{date}"} the install date you agree on.
+        {"{time}"} the hour it closes, {"{date}"} the install date you agree on, {"{takedown}"} the takedown line&apos;s price.
       </p>
     </section>
   );

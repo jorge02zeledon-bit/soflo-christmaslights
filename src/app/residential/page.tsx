@@ -12,7 +12,7 @@ import { business, packages, residential, services } from "@/content/site";
 export const metadata: Metadata = {
   title: "Residential Christmas Light Installation",
   description:
-    "All-inclusive Christmas light installation for South Florida homes: roofline, palm wraps, wreaths, pathways and yard displays, with repairs and January takedown included.",
+    "All-inclusive Christmas light installation for South Florida homes: roofline, palm wraps, wreaths, pathways and yard displays, with service visits included and January takedown as an add-on.",
 };
 
 export default function ResidentialPage() {

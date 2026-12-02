@@ -64,7 +64,7 @@ export default function HomePage() {
               <h2 className="mt-2 text-2xl font-semibold sm:text-3xl">Homes, townhomes &amp; condos</h2>
               <p className="mt-3 text-sm leading-relaxed text-mist-dim">
                 All-inclusive displays from $1,650. Rooflines, palms, wreaths and yard displays, designed on a photo of your
-                home, with free repairs and January takedown.
+                home, with in-season service visits and optional January takedown.
               </p>
               <span className="mt-5 text-sm font-semibold text-gold group-hover:text-gold-soft">
                 Residential lighting →
@@ -95,7 +95,7 @@ export default function HomePage() {
         id="services"
         eyebrow="What we do"
         title="Everything from the roofline to the palms"
-        intro="Pick a package or mix and match. Every install includes the lights, hardware, in-season repairs and January takedown."
+        intro="Pick a package or mix and match. Every install includes the lights, hardware, in-season service and storage. January takedown is an add-on."
       >
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (

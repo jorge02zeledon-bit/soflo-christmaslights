@@ -38,7 +38,7 @@ measured, every cost line grouped by category, tax, total, deposit and an
 `src/content/offer.ts` holds the Grand Slam Offer (named after Alex Hormozi's
 "$100M Offers" structure): name, headline, dream outcome, the value stack
 with a dollar value per item, named bonuses (each answering an objection,
-one of them a fast-action bonus), three guarantees, scarcity numbers and a
+one of them a fast-action bonus), two guarantees and a
 booking deadline. It is not shown on the public site. It renders inside every
 customer quote, where the quote total is shown against the stacked value,
 and the quote crew presents it in person following `/admin/playbook`
@@ -52,7 +52,7 @@ and update them through the season.
 All rates live in **`src/content/rates.ts`**: light rental per foot, palm
 wraps by height, wreaths, garland, stakes, mega trees, clips and cords,
 timer/smart controller, crew hourly rate and productivity, ladders, lift,
-storage, repair guarantee, travel by county, insurance, rush, tax by county,
+storage, in-season service plan, optional takedown add-on, travel by county, insurance, rush, tax by county,
 deposit share and validity days. The engine in `src/lib/pricing.ts` turns
 measurements into itemized lines.
 

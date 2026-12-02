@@ -221,6 +221,11 @@ export function QuoteBuilder({ initial }: { initial?: BuilderInitial }) {
             <input type="checkbox" name="rush" checked={inputs.rush} onChange={(e) => set("rush", e.target.checked)} className="h-4 w-4 accent-[#f6c453]" />
             Rush: install within 7 days (+{Math.round(rates.fees.rushShare * 100)}%)
           </label>
+          <label className="flex items-center gap-3 text-sm">
+            <input type="hidden" name="takedown" value={inputs.takedown ? "true" : "false"} />
+            <input type="checkbox" checked={inputs.takedown} onChange={(e) => set("takedown", e.target.checked)} className="h-4 w-4 accent-[#f6c453]" />
+            January takedown add-on (crew hours plus a second ladder or lift visit; off means they take it down and we collect the bins)
+          </label>
           <NumField label="Discount (%)" name="discountPercent" value={inputs.discountPercent} onChange={num("discountPercent")} max={50} />
           <Field label="Quote valid for (days)">
             <input className="input" name="validDays" type="number" min={1} max={90} defaultValue={rates.terms.quoteValidDays} inputMode="numeric" />

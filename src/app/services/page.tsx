@@ -8,7 +8,7 @@ import { services } from "@/content/site";
 export const metadata: Metadata = {
   title: "Services",
   description:
-    "Roofline lighting, palm and tree wraps, wreaths and garland, commercial displays, mega trees, plus maintenance, takedown and storage. Professional Christmas light installation in South Florida.",
+    "Roofline lighting, palm and tree wraps, wreaths and garland, commercial displays, mega trees, plus in-season service, storage and optional takedown. Professional Christmas light installation in South Florida.",
 };
 
 export default function ServicesPage() {
@@ -17,7 +17,7 @@ export default function ServicesPage() {
       <PageHero
         eyebrow="Services"
         title="Full-service holiday lighting, start to finish"
-        intro="Every service below includes commercial-grade LED lights we own and maintain, professional installation, free in-season repairs and takedown in January."
+        intro="Every service below includes commercial-grade LED lights we own and maintain, professional installation, in-season service visits and storage. January takedown is an add-on."
       >
         <Link href="/quote" className="btn btn-primary">
           Get a free quote

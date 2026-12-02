@@ -150,7 +150,8 @@ export function QuoteDocument({ quote, showInternal = false, fastActionOpen = tr
         <div className="mt-8 grid gap-4 text-xs text-mist-dim sm:grid-cols-2 print:text-black/60">
           <p>
             <strong className="text-mist print:text-black">Included:</strong> seasonal rental of commercial-grade LED lights cut to your home, all clips and
-            hardware, insured installation tested after dark, free repairs within 48 hours all season, January takedown, and labeled storage until next year.
+            hardware, insured installation tested after dark, a service visit within 3 business days if anything goes dark, and labeled storage until next
+            year. January takedown is an add-on; when it is not on this quote, you take the lights down and we collect the labeled bins.
           </p>
           <p>
             <strong className="text-mist print:text-black">Terms:</strong> a {Math.round(rates.terms.depositShare * 100)}% deposit reserves your install
